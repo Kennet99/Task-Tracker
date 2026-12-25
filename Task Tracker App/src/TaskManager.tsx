@@ -53,9 +53,14 @@ export const TaskManager = ({ session }: { session: Session }) => {
   const [tab, setTab] = useState<TabOption>("all");
 
   const filteredTasks = tasks.filter((task) => {
-    if (tab === "complete") return task.is_complete;
-    if (tab === "incomplete") return !task.is_complete;
-    return true;
+    switch (tab) {
+      case "complete":
+        return task.is_complete;
+      case "incomplete":
+        return !task.is_complete;
+      default:
+        return true;
+    }
   });
 
   const allTasksLength = tasks.length;
@@ -63,6 +68,12 @@ export const TaskManager = ({ session }: { session: Session }) => {
   const incompleteTasksLength = tasks.filter(
     (task) => !task.is_complete,
   ).length;
+
+  const emptyStateMessages: Record<TabOption, string> = {
+    all: "There are no tasks.",
+    complete: "There are no complete tasks.",
+    incomplete: "There are no incomplete tasks.",
+  };
 
   const handleAddTask = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -219,21 +230,23 @@ export const TaskManager = ({ session }: { session: Session }) => {
         </TabsList>
       </Tabs>
 
-      {filteredTasks.map((task) => {
-        const { title, description, is_complete } = task;
-        return (
-          <TaskCard
-            key={task.id}
-            title={title}
-            description={description}
-            isComplete={is_complete}
-            onDelete={() => deleteTask(task.id)}
-            onUpdateTask={(updatedTask) => {
-              updateTask(task.id, updatedTask);
-            }}
-          />
-        );
-      })}
+      {filteredTasks.length === 0 ? (
+        <h3>{emptyStateMessages[tab]}</h3>
+      ) : (
+        filteredTasks.map((task) => {
+          const { title, description, is_complete } = task;
+          return (
+            <TaskCard
+              key={task.id}
+              title={title}
+              description={description}
+              isComplete={is_complete}
+              onDelete={() => deleteTask(task.id)}
+              onUpdateTask={(updatedTask) => updateTask(task.id, updatedTask)}
+            />
+          );
+        })
+      )}
     </div>
   );
 };
