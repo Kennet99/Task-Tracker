@@ -14,10 +14,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./components/ui/dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "./components/ui/tooltip";
 
 import { PenLine } from "lucide-react";
 
-import type { UpdatedTask } from "./App";
+import type { UpdatedTask } from "./TaskManager";
 // import { Check } from "lucide-react";
 
 type TaskCardProps = {
@@ -63,9 +68,16 @@ export default function TaskCard({
       <AlertAction className="opacity-0 group-hover/alert:opacity-100 display flex gap-2 flex-row items-center">
         <Dialog open={isDialogOpen}>
           <DialogTrigger>
-            <Button onClick={() => setIsDialogOpen(true)} type="button">
-              <PenLine />{" "}
-            </Button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button onClick={() => setIsDialogOpen(true)} type="button">
+                    <PenLine />{" "}
+                  </Button>
+                }
+              />
+              <TooltipContent>Delete Task</TooltipContent>
+            </Tooltip>
           </DialogTrigger>
 
           <DialogContent>
@@ -108,9 +120,20 @@ export default function TaskCard({
           </DialogContent>
         </Dialog>
 
-        <Button variant="destructive" className="w-fit" onClick={onDelete}>
-          <Trash />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="destructive"
+                className="w-fit"
+                onClick={onDelete}
+              >
+                <Trash />
+              </Button>
+            }
+          />
+          <TooltipContent>Delete Task</TooltipContent>
+        </Tooltip>
       </AlertAction>
     </Alert>
   );

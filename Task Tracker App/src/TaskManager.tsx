@@ -1,0 +1,239 @@
+import { useState, useEffect } from "react";
+import { supabase } from "./supabase-client";
+import type { Session } from "@supabase/supabase-js";
+import "./App.css";
+
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+import { Textarea } from "./components/ui/textarea";
+import TaskCard from "./TaskCard";
+import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
+
+type Task = {
+  id: number;
+  title: string;
+  description: string;
+  // status_id: number | null;
+  // Status: StatusOption | null;
+  is_complete: boolean;
+  email: string | undefined;
+};
+
+export type TabOption = "all" | "complete" | "incomplete";
+
+export type StatusOption = {
+  id: number;
+  name: string;
+};
+
+export type UpdatedTask = Partial<{
+  title: string;
+  description: string;
+  is_complete: boolean;
+}>;
+
+export const TaskManager = ({ session }: { session: Session }) => {
+  const [newTask, setNewTask] = useState<Task>({
+    id: 0,
+    title: "",
+    description: "",
+    // status_id: null,
+    // Status: null,
+    is_complete: false,
+    email: session.user.email,
+  });
+
+  const [tasks, setTasks] = useState<Task[]>([]);
+  // const [statusOptions, setStatusOptions] = useState<StatusOption[]>([]);
+  // const [selectedStatus, setSelectedStatus] = useState<StatusOption | null>({
+  //   id: 1,
+  //   name: "To-do",
+  // });
+
+  const [tab, setTab] = useState<TabOption>("all");
+
+  const filteredTasks = tasks.filter((task) => {
+    if (tab === "complete") return task.is_complete;
+    if (tab === "incomplete") return !task.is_complete;
+    return true;
+  });
+
+  const allTasksLength = tasks.length;
+  const completeTasksLength = tasks.filter((task) => task.is_complete).length;
+  const incompleteTasksLength = tasks.filter(
+    (task) => !task.is_complete,
+  ).length;
+
+  const handleAddTask = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const { title, description } = newTask || {};
+    const { data, error } = await supabase
+      .from("Tasks")
+      .insert({ title, description, email: session.user.email })
+      .single();
+    if (error) {
+      console.error("Error adding task:", error);
+    } else {
+      console.log("Task added:", data);
+      setNewTask({
+        id: 0,
+        title: "",
+        description: "",
+        is_complete: false,
+        email: session.user.email,
+      });
+      fetchTasks();
+    }
+  };
+
+  const deleteTask = async (id: number) => {
+    const { error } = await supabase.from("Tasks").delete().eq("id", id);
+    if (error) {
+      console.error("Error deleting task:", error);
+    } else {
+      fetchTasks();
+    }
+  };
+
+  const updateTask = async (id: number, updatedTask: UpdatedTask) => {
+    const { error } = await supabase
+      .from("Tasks")
+      .update(updatedTask)
+      .eq("id", id);
+    if (error) {
+      console.error("Error updating task:", error);
+    } else {
+      fetchTasks();
+      console.log("Task updated successfully", updatedTask);
+      // setUpdatedTitle(updatedTask.title ?? "");
+      // setUpdatedDescription(updatedTask.description ?? "");
+    }
+  };
+
+  const fetchTasks = async (): Promise<Task[] | void> => {
+    const { data, error } = await supabase
+      .from("Tasks")
+      .select(
+        "id, title, description, email, status_id, Status(id, name), is_complete",
+      )
+      .order("created_at", { ascending: true });
+    if (error) {
+      console.error("Error fetching tasks:", error);
+    } else {
+      console.log("Tasks fetched:", data);
+      setTasks(
+        data?.map((task) => ({
+          id: task.id,
+          title: task.title,
+          description: task.description,
+          is_complete: task.is_complete,
+          email: task.email,
+        })) || [],
+      );
+    }
+    return tasks;
+  };
+
+  // No longer fetching status options
+  // const fetchStatusOptions = async (): Promise<StatusOption[]> => {
+  //   const { data, error } = await supabase
+  //     .from("Status")
+  //     .select("id, name")
+  //     .order("id", { ascending: true });
+
+  //   if (error) {
+  //     console.error("Error fetching status options:", error);
+  //     return [];
+  //   }
+
+  //   return data ?? [];
+  // };
+
+  // const selectItems = statusOptions.map((status) => ({
+  //   value: status.id.toString(),
+  //   label: status.name,
+  // }));
+
+  useEffect(() => {
+    fetchTasks();
+    // fetchStatusOptions().then(setStatusOptions);
+  }, []);
+
+  return (
+    <div className="form-container">
+      <h1>Task Tracker</h1>
+      <form className="form-container" onSubmit={handleAddTask}>
+        <Input
+          type="text"
+          placeholder="Title"
+          value={newTask?.title || ""}
+          onChange={(e) =>
+            setNewTask((prev) => ({ ...prev, title: e.target.value }))
+          }
+        />
+        <Textarea
+          placeholder="Description"
+          value={newTask?.description || ""}
+          onChange={(e) =>
+            setNewTask((prev) => ({ ...prev, description: e.target.value }))
+          }
+        />
+        {/* <Select
+            items={selectItems}
+            value={selectedStatus?.id?.toString() ?? null}
+            onValueChange={(id) => {
+              setSelectedStatus(
+                statusOptions.find((status) => status.id.toString() === id) ??
+                  null,
+              );
+            }}
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectGroup>
+                {statusOptions.map((status) => (
+                  <SelectItem key={status.id} value={status.id.toString()}>
+                    {status.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select> */}
+        <Button disabled={!newTask?.title} type="submit">
+          Add Task
+        </Button>
+      </form>
+
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="all">All ({allTasksLength})</TabsTrigger>
+          <TabsTrigger value="complete">
+            Complete ({completeTasksLength})
+          </TabsTrigger>
+          <TabsTrigger value="incomplete">
+            Incomplete ({incompleteTasksLength})
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {filteredTasks.map((task) => {
+        const { title, description, is_complete } = task;
+        return (
+          <TaskCard
+            key={task.id}
+            title={title}
+            description={description}
+            isComplete={is_complete}
+            onDelete={() => deleteTask(task.id)}
+            onUpdateTask={(updatedTask) => {
+              updateTask(task.id, updatedTask);
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
