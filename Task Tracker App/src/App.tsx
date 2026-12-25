@@ -55,6 +55,12 @@ function App() {
     return true;
   });
 
+  const allTasksLength = tasks.length;
+  const completeTasksLength = tasks.filter((task) => task.is_complete).length;
+  const incompleteTasksLength = tasks.filter(
+    (task) => !task.is_complete,
+  ).length;
+
   const handleAddTask = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const { title, description } = newTask || {};
@@ -94,6 +100,9 @@ function App() {
       console.error("Error updating task:", error);
     } else {
       fetchTasks();
+      console.log("Task updated successfully", updatedTask);
+      // setUpdatedTitle(updatedTask.title ?? "");
+      // setUpdatedDescription(updatedTask.description ?? "");
     }
   };
 
@@ -196,9 +205,13 @@ function App() {
 
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="complete">Complete</TabsTrigger>
-            <TabsTrigger value="incomplete">Incomplete</TabsTrigger>
+            <TabsTrigger value="all">All ({allTasksLength})</TabsTrigger>
+            <TabsTrigger value="complete">
+              Complete ({completeTasksLength})
+            </TabsTrigger>
+            <TabsTrigger value="incomplete">
+              Incomplete ({incompleteTasksLength})
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 

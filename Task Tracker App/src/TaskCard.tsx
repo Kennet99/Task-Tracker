@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Alert, AlertAction } from "./components/ui/alert";
 // import { Badge } from "./components/ui/badge";
 import { Button } from "./components/ui/button";
 import { Checkbox } from "./components/ui/checkbox";
 import { Input } from "./components/ui/input";
 import { Textarea } from "./components/ui/textarea";
+import { Trash } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +14,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./components/ui/dialog";
+
+import { PenLine } from "lucide-react";
 
 import type { UpdatedTask } from "./App";
 // import { Check } from "lucide-react";
@@ -31,6 +35,10 @@ export default function TaskCard({
   onDelete,
   onUpdateTask,
 }: TaskCardProps) {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [updatedTitle, setUpdatedTitle] = useState(title);
+  const [updatedDescription, setUpdatedDescription] = useState(description);
+
   return (
     <Alert className="group/alert">
       {/* <Alert className="w-full"> */}
@@ -39,13 +47,25 @@ export default function TaskCard({
           <Badge>Complete</Badge>
         </p>
       )} */}
-      <h3 className="text-lg font-bold">{title}</h3>
-      <p className="text-sm">{description}</p>
+      <div className="flex gap-6 items-center">
+        <Checkbox
+          checked={isComplete}
+          onCheckedChange={(checked) =>
+            onUpdateTask?.({ is_complete: checked ?? false })
+          }
+        />
+        <div>
+          <h3 className="text-lg font-bold">{title}</h3>
+          <p className="text-sm">{description}</p>
+        </div>
+      </div>
 
-      <AlertAction className="opacity-0 group-hover/alert:opacity-100">
-        <Dialog>
+      <AlertAction className="opacity-0 group-hover/alert:opacity-100 display flex gap-2 flex-row items-center">
+        <Dialog open={isDialogOpen}>
           <DialogTrigger>
-            <Button>Edit</Button>
+            <Button onClick={() => setIsDialogOpen(true)} type="button">
+              <PenLine />{" "}
+            </Button>
           </DialogTrigger>
 
           <DialogContent>
@@ -56,35 +76,42 @@ export default function TaskCard({
             <Input
               type="text"
               placeholder="Title"
-              defaultValue={title}
-              // onChange={(e) => setUpdatedTitle(e.target.value)}
+              defaultValue={updatedTitle}
+              onChange={(e) => setUpdatedTitle(e.target.value)}
             />
             <Textarea
               placeholder="Description"
-              defaultValue={description}
-              // onChange={(e) => setUpdatedDescription(e.target.value)}
+              defaultValue={updatedDescription}
+              onChange={(e) => setUpdatedDescription(e.target.value)}
             />
-            <Button
-              onClick={() =>
-                onUpdateTask?.({ title, description, is_complete: isComplete })
-              }
-            >
-              Save
-            </Button>
-            <Button onClick={() => {}}>Cancel</Button>
+            <div className="flex gap-2 flex-row justify-between">
+              <Button
+                onClick={() => setIsDialogOpen(false)}
+                type="button"
+                variant="destructive"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  setIsDialogOpen(false);
+                  onUpdateTask?.({
+                    title: updatedTitle,
+                    description: updatedDescription,
+                    is_complete: isComplete,
+                  });
+                }}
+              >
+                Save
+              </Button>
+            </div>
           </DialogContent>
         </Dialog>
 
         <Button variant="destructive" className="w-fit" onClick={onDelete}>
-          Delete
+          <Trash />
         </Button>
       </AlertAction>
-      <Checkbox
-        checked={isComplete}
-        onCheckedChange={(checked) =>
-          onUpdateTask?.({ is_complete: checked ?? false })
-        }
-      />
     </Alert>
   );
 }
