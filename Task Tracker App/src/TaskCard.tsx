@@ -1,3 +1,4 @@
+import "./App.css";
 import { useState } from "react";
 import { Alert, AlertAction } from "./components/ui/alert";
 // import { Badge } from "./components/ui/badge";
@@ -21,6 +22,9 @@ import {
 } from "./components/ui/tooltip";
 
 import { PenLine } from "lucide-react";
+
+import { UnderlineStroke } from "./components/custom/underline-stroke";
+import type { CSSProperties } from "react";
 
 import type { UpdatedTask } from "./TaskManager";
 // import { Check } from "lucide-react";
@@ -59,7 +63,7 @@ export default function TaskCard({
             onUpdateTask?.({ is_complete: checked ?? false })
           }
         />
-        <div>
+        {/* <div>
           {isComplete ? (
             <>
               <h3 className="text-lg font-bold truncate max-w-m line-through">
@@ -76,6 +80,20 @@ export default function TaskCard({
               <p className="text-sm truncate max-w-md">{description}</p>
             </>
           )}
+        </div> */}
+        <div data-visible={isComplete}>
+          <div className="relative w-fit max-w-full">
+            <h3 className="max-w-md truncate text-lg font-bold">{title}</h3>
+            <UnderlineStroke className="organic-underline" />
+          </div>
+
+          <div
+            className="relative w-fit max-w-full"
+            style={{ "--underline-delay": "100ms" } as React.CSSProperties}
+          >
+            <p className="max-w-md truncate text-sm">{description}</p>
+            <UnderlineStroke className="organic-underline" />
+          </div>
         </div>
       </div>
 
