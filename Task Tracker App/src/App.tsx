@@ -40,7 +40,9 @@ export const App = () => {
         </>
       ) : (
         <>
-          <Button onClick={logOut}>Log out</Button>
+          <Button className="w-fit" onClick={logOut}>
+            Log out
+          </Button>
           <TaskManager session={session} />
         </>
       )}

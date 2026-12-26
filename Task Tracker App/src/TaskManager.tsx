@@ -75,7 +75,7 @@ export const TaskManager = ({ session }: { session: Session }) => {
     incomplete: "There are no incomplete tasks.",
   };
 
-  const handleAddTask = async (e: React.FormEvent<HTMLFormElement>) => {
+  const addTask = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const { title, description } = newTask || {};
     const { data, error } = await supabase
@@ -90,8 +90,8 @@ export const TaskManager = ({ session }: { session: Session }) => {
       //   setTasks((prevTasks) => [...prevTasks, data]);
       setNewTask({
         id: 0,
-        title: title,
-        description: description,
+        title: "",
+        description: "",
         is_complete: false,
         email: session.user.email,
       });
@@ -180,10 +180,31 @@ export const TaskManager = ({ session }: { session: Session }) => {
     channel
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "Tasks" },
+        { event: "*", schema: "public", table: "Tasks" },
         (payload) => {
-          const newTask = payload.new as Task;
-          setTasks((prevTasks) => [...prevTasks, newTask]);
+          switch (payload.eventType) {
+            case "INSERT": {
+              const newTask = payload.new as Task;
+              setTasks((prevTasks) => [...prevTasks, newTask]);
+              break;
+            }
+            case "UPDATE": {
+              const updatedTask = payload.new as Task;
+              setTasks((prevTasks) =>
+                prevTasks.map((task) =>
+                  task.id === updatedTask.id ? updatedTask : task,
+                ),
+              );
+              break;
+            }
+            case "DELETE": {
+              const deletedTask = payload.old as Task;
+              setTasks((prevTasks) =>
+                prevTasks.filter((task) => task.id !== deletedTask.id),
+              );
+              break;
+            }
+          }
         },
       )
       .subscribe((status) => {
@@ -197,7 +218,7 @@ export const TaskManager = ({ session }: { session: Session }) => {
   return (
     <div className="form-container">
       <h1>Task Tracker</h1>
-      <form className="form-container" onSubmit={handleAddTask}>
+      <form className="form-container" onSubmit={addTask}>
         <Input
           type="text"
           placeholder="Title"
@@ -207,6 +228,7 @@ export const TaskManager = ({ session }: { session: Session }) => {
           }
         />
         <Textarea
+          className="max-h-40"
           placeholder="Description"
           value={newTask?.description || ""}
           onChange={(e) =>

@@ -60,8 +60,22 @@ export default function TaskCard({
           }
         />
         <div>
-          <h3 className="text-lg font-bold">{title}</h3>
-          <p className="text-sm">{description}</p>
+          {isComplete ? (
+            <>
+              <h3 className="text-lg font-bold truncate max-w-m line-through">
+                {title}
+              </h3>
+              <p className="text-sm truncate max-w-md line-through">
+                {description}
+              </p>
+            </>
+          ) : null}
+          {!isComplete && (
+            <>
+              <h3 className="text-lg font-bold truncate max-w-m">{title}</h3>
+              <p className="text-sm truncate max-w-md">{description}</p>
+            </>
+          )}
         </div>
       </div>
 
