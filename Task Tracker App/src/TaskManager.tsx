@@ -81,19 +81,21 @@ export const TaskManager = ({ session }: { session: Session }) => {
     const { data, error } = await supabase
       .from("Tasks")
       .insert({ title, description, email: session.user.email })
+      .select("id, title, description, email, is_complete")
       .single();
     if (error) {
       console.error("Error adding task:", error);
     } else {
       console.log("Task added:", data);
+      //   setTasks((prevTasks) => [...prevTasks, data]);
       setNewTask({
         id: 0,
-        title: "",
-        description: "",
+        title: title,
+        description: description,
         is_complete: false,
         email: session.user.email,
       });
-      fetchTasks();
+      //   fetchTasks();
     }
   };
 
@@ -133,13 +135,16 @@ export const TaskManager = ({ session }: { session: Session }) => {
     } else {
       console.log("Tasks fetched:", data);
       setTasks(
-        data?.map((task) => ({
-          id: task.id,
-          title: task.title,
-          description: task.description,
-          is_complete: task.is_complete,
-          email: task.email,
-        })) || [],
+        data?.map((task) => {
+          const { id, title, description, email, is_complete } = task || {};
+          return {
+            id: id,
+            title: title,
+            description: description,
+            is_complete: is_complete,
+            email: email,
+          };
+        }) || [],
       );
     }
     return tasks;
@@ -168,6 +173,25 @@ export const TaskManager = ({ session }: { session: Session }) => {
   useEffect(() => {
     fetchTasks();
     // fetchStatusOptions().then(setStatusOptions);
+  }, []);
+
+  useEffect(() => {
+    const channel = supabase.channel("Tasks-channel");
+    channel
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "Tasks" },
+        (payload) => {
+          const newTask = payload.new as Task;
+          setTasks((prevTasks) => [...prevTasks, newTask]);
+        },
+      )
+      .subscribe((status) => {
+        console.log("Subscribed to Tasks channel with status:", status);
+      });
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   return (
@@ -234,15 +258,15 @@ export const TaskManager = ({ session }: { session: Session }) => {
         <h3>{emptyStateMessages[tab]}</h3>
       ) : (
         filteredTasks.map((task) => {
-          const { title, description, is_complete } = task;
+          const { id, title, description, is_complete } = task;
           return (
             <TaskCard
-              key={task.id}
+              key={id}
               title={title}
               description={description}
               isComplete={is_complete}
-              onDelete={() => deleteTask(task.id)}
-              onUpdateTask={(updatedTask) => updateTask(task.id, updatedTask)}
+              onDelete={() => deleteTask(id)}
+              onUpdateTask={(updatedTask) => updateTask(id, updatedTask)}
             />
           );
         })
