@@ -24,7 +24,7 @@ import {
 import { PenLine } from "lucide-react";
 
 import { UnderlineStroke } from "./components/custom/underline-stroke";
-import type { CSSProperties } from "react";
+// import type { CSSProperties } from "react";
 
 import type { UpdatedTask } from "./TaskManager";
 // import { Check } from "lucide-react";

@@ -9,38 +9,48 @@ import { Textarea } from "./components/ui/textarea";
 import TaskCard from "./TaskCard";
 import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
 
-type Task = {
-  id: number;
-  title: string;
-  description: string;
-  // status_id: number | null;
-  // Status: StatusOption | null;
-  is_complete: boolean;
-  email: string | undefined;
-};
+import type { Tables, TablesInsert, TablesUpdate } from "../database.types";
+
+// type Task = {
+//   id: number;
+//   title: string;
+//   description: string;
+//   // status_id: number | null;
+//   // Status: StatusOption | null;
+//   is_complete: boolean;
+//   email: string | undefined;
+// };
+
+// Types from database.types
+type Task = Tables<"Tasks">;
+type NewTask = Pick<TablesInsert<"Tasks">, "title" | "description">;
+export type UpdatedTask = Pick<
+  TablesUpdate<"Tasks">,
+  "title" | "description" | "is_complete"
+>;
+export type StatusOption = Pick<Tables<"Status">, "id" | "name">;
 
 export type TabOption = "all" | "complete" | "incomplete";
 
-export type StatusOption = {
-  id: number;
-  name: string;
-};
+// export type StatusOption = {
+//   id: number;
+//   name: string;
+// };
 
-export type UpdatedTask = Partial<{
-  title: string;
-  description: string;
-  is_complete: boolean;
-}>;
+// export type UpdatedTask = Partial<{
+//   title: string;
+//   description: string;
+//   is_complete: boolean;
+// }>;
 
 export const TaskManager = ({ session }: { session: Session }) => {
-  const [newTask, setNewTask] = useState<Task>({
-    id: 0,
+  const [newTask, setNewTask] = useState<NewTask>({
+    // id: 0,
     title: "",
     description: "",
     // status_id: null,
     // Status: null,
-    is_complete: false,
-    email: session.user.email,
+    // is_complete: false,
   });
 
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -77,10 +87,22 @@ export const TaskManager = ({ session }: { session: Session }) => {
 
   const addTask = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const { title, description } = newTask || {};
+    const { title } = newTask || {};
+    const email = session.user.email;
+    if (!email) {
+      console.error(
+        "Cannot add task: the signed-in user has no email address.",
+      );
+      return;
+    }
+
     const { data, error } = await supabase
       .from("Tasks")
-      .insert({ title, description, email: session.user.email })
+      .insert({
+        title,
+        email,
+        description: newTask.description,
+      })
       .select("id, title, description, email, is_complete")
       .single();
     if (error) {
@@ -89,11 +111,13 @@ export const TaskManager = ({ session }: { session: Session }) => {
       console.log("Task added:", data);
       //   setTasks((prevTasks) => [...prevTasks, data]);
       setNewTask({
-        id: 0,
+        // id: 0,
         title: "",
         description: "",
-        is_complete: false,
-        email: session.user.email,
+        // is_complete: false,
+        // email: session.user.email,
+        // status_id: null,
+        // created_at: null,
       });
       //   fetchTasks();
     }
@@ -127,7 +151,8 @@ export const TaskManager = ({ session }: { session: Session }) => {
     const { data, error } = await supabase
       .from("Tasks")
       .select(
-        "id, title, description, email, status_id, Status(id, name), is_complete",
+        // "id, title, description, email, status_id, Status(id, name), is_complete",
+        "*",
       )
       .order("created_at", { ascending: true });
     if (error) {
@@ -143,6 +168,8 @@ export const TaskManager = ({ session }: { session: Session }) => {
             description: description,
             is_complete: is_complete,
             email: email,
+            status_id: task.status_id ?? null,
+            created_at: task.created_at ?? null,
           };
         }) || [],
       );
