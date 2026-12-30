@@ -4,6 +4,12 @@
 NOTIFY pgrst, 'reload schema';
 ```
 
+### Refresh the types and schema
+
+```
+npx supabase gen types typescript --remote="thpdcyxvnjgicyrkxamu" --schema public > database.types.ts
+```
+
 ### List all policies for all tables
 
 ```sql
