@@ -31,10 +31,10 @@ export const TaskManager = () => {
 
   const { session } = useSession();
 
-  useEffect(() => {
-    // console.log("FOLDER ID:", folderId);
-    console.log("SESSION:", session);
-  }, [session]);
+  // useEffect(() => {
+  //   // console.log("FOLDER ID:", folderId);
+  //   console.log("SESSION:", session);
+  // }, [session]);
 
   const [newTask, setNewTask] = useState<NewTask>({
     title: "",
