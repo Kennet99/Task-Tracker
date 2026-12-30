@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
-import type { Folder, NewFolder } from "../api/folders";
+import type { NewFolder } from "../api/folders";
 import {
   getFolders,
   createFolder,

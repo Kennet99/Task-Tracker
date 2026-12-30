@@ -27,17 +27,23 @@ export async function createTask(
   return data ?? null;
 }
 
-export async function fetchTasks(folderId: number): Promise<Task[]> {
-  const query = supabase
+export async function fetchTasks(folderId?: number): Promise<Task[]> {
+  let query = supabase
     .from("Tasks")
     .select("*")
-    .eq("folder_id", folderId)
     .order("created_at", { ascending: true });
+
+  if (folderId !== undefined) {
+    query = query.eq("folder_id", folderId);
+  }
+
   const { data, error } = await query;
+
   if (error) {
     console.error("Error fetching tasks:", error);
     return [];
   }
+
   return data ?? [];
 }
 

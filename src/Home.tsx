@@ -4,7 +4,6 @@ import "./App.css";
 import { Button } from "./components/ui/button";
 import { Card } from "./components/ui/card";
 // import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
-// import type { Tables } from "./database.types";
 import { Edit, Trash } from "lucide-react";
 import { useNavigate } from "react-router";
 import {
@@ -171,9 +170,9 @@ export const Home = () => {
 
       {folders.data?.map((folder) => {
         const { id, name, description } = folder;
-        const tasksInFolder = tasks.data?.filter(
-          (task) => task.folder_id === id,
-        );
+        // Filter tasks that belong to the current folder by matching task ID with folder ID
+        const tasksInFolder =
+          tasks.data?.filter((task) => task.folder_id === id) ?? [];
         return (
           <div className="flex flex-col gap-2" key={id}>
             <Card className="flex flex-col gap-2 p-5">
@@ -185,7 +184,7 @@ export const Home = () => {
                   {id} • {name}
                 </h3>
                 <Badge variant="secondary">
-                  {pluralise("task", tasksInFolder?.length as number)}
+                  {pluralise("task", tasksInFolder.length)}
                 </Badge>
               </div>
               <p className="text-left text-sm text-muted-foreground pb-2">

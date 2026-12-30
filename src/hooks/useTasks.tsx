@@ -21,7 +21,7 @@ export function useCreateTask(email: string, folderId: number) {
 export function useTasks(folderId?: number) {
   return useQuery({
     queryKey: ["tasks", folderId],
-    queryFn: () => fetchTasks(folderId ?? 0),
+    queryFn: () => fetchTasks(folderId),
   });
 }
 

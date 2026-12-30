@@ -80,7 +80,6 @@ export const TaskManager = () => {
   return (
     <div className="form-container">
       <h1>Task Tracker</h1>
-      <pre>{JSON.stringify(folderId, null, 2)}</pre>
       <form
         className="form-container"
         onSubmit={(e) => {
@@ -89,6 +88,11 @@ export const TaskManager = () => {
             ...newTask,
             folder_id: Number(folderId),
             email: session?.user.email as string,
+          });
+          setNewTask({
+            title: "",
+            description: "",
+            folder_id: folderId,
           });
         }}
       >
@@ -115,11 +119,16 @@ export const TaskManager = () => {
       </form>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="all">All ({allTasksLength})</TabsTrigger>
-          <TabsTrigger value="complete">
+          <TabsTrigger disabled={allTasksLength === 0} value="all">
+            All ({allTasksLength})
+          </TabsTrigger>
+          <TabsTrigger disabled={completeTasksLength === 0} value="complete">
             Complete ({completeTasksLength})
           </TabsTrigger>
-          <TabsTrigger value="incomplete">
+          <TabsTrigger
+            disabled={incompleteTasksLength === 0}
+            value="incomplete"
+          >
             Incomplete ({incompleteTasksLength})
           </TabsTrigger>
         </TabsList>
