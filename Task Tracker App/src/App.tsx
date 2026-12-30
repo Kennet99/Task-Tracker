@@ -5,14 +5,11 @@ import { TaskManager } from "./TaskManager";
 import { Auth } from "./Auth";
 import { Button } from "./components/ui/Button";
 
+// API reference:
+// https://<PROJECT_REF>.supabase.co/rest/v1/<table>?apikey=<PUBLISHABLE_KEY>
+
 export const App = () => {
   const [session, setSession] = useState<Session | null>(null);
-
-  const fetchSession = async () => {
-    const currentSession = await supabase.auth.getSession();
-    console.log("Current session:", currentSession);
-    setSession(currentSession.data.session);
-  };
 
   const logOut = async () => {
     await supabase.auth.signOut();
@@ -20,13 +17,22 @@ export const App = () => {
   };
 
   useEffect(() => {
-    fetchSession();
+    let isMounted = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (isMounted) {
+        setSession(data.session);
+      }
+    });
+
     const { data: authListener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      (_event, session) => {
         setSession(session);
       },
     );
+
     return () => {
+      isMounted = false;
       authListener.subscription.unsubscribe();
     };
   }, []);

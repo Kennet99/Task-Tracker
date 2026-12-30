@@ -97,7 +97,7 @@ export default function TaskCard({
         </div>
       </div>
 
-      <AlertAction className="opacity-0 group-hover/alert:opacity-100 display flex gap-2 flex-row items-center">
+      <AlertAction className="opacity-0 group-hover/alert:opacity-100 display flex gap-2 flex-row items-center align-center">
         <Dialog open={isDialogOpen}>
           <DialogTrigger>
             <Tooltip>
@@ -151,7 +151,6 @@ export default function TaskCard({
             </div>
           </DialogContent>
         </Dialog>
-
         <Tooltip>
           <TooltipTrigger
             render={

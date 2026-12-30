@@ -2,12 +2,12 @@ import { useState, useEffect } from "react";
 import { supabase } from "./supabase-client";
 import type { Session } from "@supabase/supabase-js";
 import "./App.css";
-
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
 import { Textarea } from "./components/ui/textarea";
 import TaskCard from "./TaskCard";
 import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
+import { Card } from "./components/ui/card";
 
 import type { Tables, TablesInsert, TablesUpdate } from "../database.types";
 
@@ -29,6 +29,7 @@ export type UpdatedTask = Pick<
   "title" | "description" | "is_complete"
 >;
 export type StatusOption = Pick<Tables<"Status">, "id" | "name">;
+type Folder = Pick<Tables<"Folders">, "id" | "name">;
 
 export type TabOption = "all" | "complete" | "incomplete";
 
@@ -44,6 +45,8 @@ export type TabOption = "all" | "complete" | "incomplete";
 // }>;
 
 export const TaskManager = ({ session }: { session: Session }) => {
+  const [folders, setFolders] = useState<Folder[]>([]);
+
   const [newTask, setNewTask] = useState<NewTask>({
     // id: 0,
     title: "",
@@ -123,12 +126,54 @@ export const TaskManager = ({ session }: { session: Session }) => {
     }
   };
 
+  const fetchFolders = async (): Promise<Folder[]> => {
+    const { data, error } = await supabase.from("Folders").select("id, name");
+
+    if (error) {
+      console.error("Error fetching folders:", error);
+      return [];
+    }
+    console.log("Folders fetched:", data);
+    return data ?? [];
+  };
+
+  const fetchTasks = async (): Promise<Task[]> => {
+    const { data, error } = await supabase
+      .from("Tasks")
+      .select(
+        // "id, title, description, email, status_id, Status(id, name), is_complete",
+        "*",
+      )
+      .order("created_at", { ascending: true });
+    if (error) {
+      console.error("Error fetching tasks:", error);
+      return [];
+    }
+
+    console.log("Tasks fetched:", data);
+    return (
+      data?.map((task) => {
+        const { id, title, description, email, is_complete } = task || {};
+        return {
+          id,
+          title,
+          description,
+          is_complete,
+          email,
+          status_id: task.status_id ?? null,
+          created_at: task.created_at ?? null,
+          folder_id: task.folder_id ?? null,
+        };
+      }) ?? []
+    );
+  };
+
   const deleteTask = async (id: number) => {
     const { error } = await supabase.from("Tasks").delete().eq("id", id);
     if (error) {
       console.error("Error deleting task:", error);
     } else {
-      fetchTasks();
+      setTasks(await fetchTasks());
     }
   };
 
@@ -140,41 +185,11 @@ export const TaskManager = ({ session }: { session: Session }) => {
     if (error) {
       console.error("Error updating task:", error);
     } else {
-      fetchTasks();
+      setTasks(await fetchTasks());
       console.log("Task updated successfully", updatedTask);
       // setUpdatedTitle(updatedTask.title ?? "");
       // setUpdatedDescription(updatedTask.description ?? "");
     }
-  };
-
-  const fetchTasks = async (): Promise<Task[] | void> => {
-    const { data, error } = await supabase
-      .from("Tasks")
-      .select(
-        // "id, title, description, email, status_id, Status(id, name), is_complete",
-        "*",
-      )
-      .order("created_at", { ascending: true });
-    if (error) {
-      console.error("Error fetching tasks:", error);
-    } else {
-      console.log("Tasks fetched:", data);
-      setTasks(
-        data?.map((task) => {
-          const { id, title, description, email, is_complete } = task || {};
-          return {
-            id: id,
-            title: title,
-            description: description,
-            is_complete: is_complete,
-            email: email,
-            status_id: task.status_id ?? null,
-            created_at: task.created_at ?? null,
-          };
-        }) || [],
-      );
-    }
-    return tasks;
   };
 
   // No longer fetching status options
@@ -197,9 +212,29 @@ export const TaskManager = ({ session }: { session: Session }) => {
   //   label: status.name,
   // }));
 
+  // useEffect(() => {
+  //   let cancelled = false;
+
+  //   Promise.all([fetchTasks(), fetchFolders()]).then(
+  //     ([fetchedTasks, fetchedFolders]) => {
+  //       if (!cancelled) {
+  //         setTasks(fetchedTasks);
+  //         setFolders(fetchedFolders);
+  //       }
+  //     },
+  //   );
+
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, []);
+
   useEffect(() => {
-    fetchTasks();
-    // fetchStatusOptions().then(setStatusOptions);
+    const fetchData = async () => {
+      setFolders(await fetchFolders());
+      setTasks(await fetchTasks());
+    };
+    fetchData();
   }, []);
 
   useEffect(() => {
@@ -290,6 +325,21 @@ export const TaskManager = ({ session }: { session: Session }) => {
           Add Task
         </Button>
       </form>
+
+      {folders.map((folder) => {
+        const { id, name } = folder;
+        return (
+          // <div key={id}>
+          //   <h2>{name}</h2>
+          // </div>
+          <Card key={id}>
+            <h2>{name}</h2>
+            <Button onClick={() => console.log("Folder clicked:", folder)}>
+              Open
+            </Button>
+          </Card>
+        );
+      })}
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
