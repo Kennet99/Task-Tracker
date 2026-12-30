@@ -12,7 +12,7 @@ import { useParams } from "react-router";
 import { useSession } from "./hooks/useSessionContext";
 import {
   useTasks,
-  useAddTask,
+  useCreateTask,
   useUpdateTask,
   useDeleteTask,
 } from "./hooks/useTasks";
@@ -45,10 +45,14 @@ export const TaskManager = () => {
   const [tab, setTab] = useState<TabOption>("all");
 
   const tasks = useTasks(folderId);
-  const addTaskMutation = useAddTask(session?.user.email as string, folderId);
-  const updateTaskMutation = useUpdateTask(newTask, folderId);
+  const addTaskMutation = useCreateTask(
+    session?.user.email as string,
+    folderId,
+  );
+  const updateTaskMutation = useUpdateTask(folderId);
   const deleteTaskMutation = useDeleteTask(folderId);
 
+  // Filter the tasks based on the selected tab
   const filteredTasks =
     tasks.data?.filter((task) => {
       switch (tab) {
@@ -134,7 +138,9 @@ export const TaskManager = () => {
               // onUpdateTask={(updatedTask) =>
               //   updateTaskInFolder(id, updatedTask, folderId)
               // }
-              onUpdateTask={() => updateTaskMutation.mutate(folderId)}
+              onUpdateTask={(updatedTask) =>
+                updateTaskMutation.mutate({ id, updatedTask })
+              }
               // onDelete={() => deleteTask(id)}
               onDelete={() => deleteTaskMutation.mutate(id)}
             />

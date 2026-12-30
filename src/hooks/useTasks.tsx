@@ -1,30 +1,36 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import type { UpdatedTask, NewTask } from "../api/tasks";
-import { fetchTasks, addTask, updateTask, deleteTask } from "../api/tasks";
+import { fetchTasks, createTask, updateTask, deleteTask } from "../api/tasks";
 
-export function useTasks(folderId: number) {
-  return useQuery({
-    queryKey: ["tasks", folderId],
-    queryFn: () => fetchTasks(folderId),
-  });
-}
+type UpdateTaskParams = {
+  id: number;
+  updatedTask: UpdatedTask;
+};
 
-export function useAddTask(email: string, folderId: number) {
+export function useCreateTask(email: string, folderId: number) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (newTask: NewTask) => addTask(email, newTask),
+    mutationFn: (newTask: NewTask) => createTask(email, newTask),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks", folderId] });
     },
   });
 }
 
-export function useUpdateTask(newTask: UpdatedTask, folderId: number) {
+export function useTasks(folderId?: number) {
+  return useQuery({
+    queryKey: ["tasks", folderId],
+    queryFn: () => fetchTasks(folderId ?? 0),
+  });
+}
+
+export function useUpdateTask(folderId: number) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: number) => updateTask(id, newTask),
+    mutationFn: ({ id, updatedTask }: UpdateTaskParams) =>
+      updateTask(id, updatedTask),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks", folderId] });
     },

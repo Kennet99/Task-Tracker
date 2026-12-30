@@ -11,21 +11,7 @@ export type UpdatedTask = Pick<
   "title" | "description" | "is_complete"
 >;
 
-export async function fetchTasks(folderId: number): Promise<Task[]> {
-  const query = supabase
-    .from("Tasks")
-    .select("*")
-    .eq("folder_id", folderId)
-    .order("created_at", { ascending: true });
-  const { data, error } = await query;
-  if (error) {
-    console.error("Error fetching tasks:", error);
-    return [];
-  }
-  return data ?? [];
-}
-
-export async function addTask(
+export async function createTask(
   email: string,
   newTask: NewTask,
 ): Promise<Task | null> {
@@ -39,6 +25,20 @@ export async function addTask(
     return null;
   }
   return data ?? null;
+}
+
+export async function fetchTasks(folderId: number): Promise<Task[]> {
+  const query = supabase
+    .from("Tasks")
+    .select("*")
+    .eq("folder_id", folderId)
+    .order("created_at", { ascending: true });
+  const { data, error } = await query;
+  if (error) {
+    console.error("Error fetching tasks:", error);
+    return [];
+  }
+  return data ?? [];
 }
 
 export async function updateTask(

@@ -1,15 +1,10 @@
-import { useState, useEffect } from "react";
-import { supabase } from "./supabase-client";
-// import type { Session } from "@supabase/supabase-js";
+import { useState } from "react";
+// import { supabase } from "./supabase-client";
 import "./App.css";
 import { Button } from "./components/ui/button";
-// import { Input } from "./components/ui/input";
-// import { Textarea } from "./components/ui/textarea";
-// import TaskCard from "./TaskCard";
-// import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
 import { Card } from "./components/ui/card";
 // import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
-import type { Tables } from "./database.types";
+// import type { Tables } from "./database.types";
 import { Edit, Trash } from "lucide-react";
 import { useNavigate } from "react-router";
 import {
@@ -25,17 +20,16 @@ import {
 import { Input } from "./components/ui/input";
 import { pluralise } from "./helpers/helpers";
 import { Badge } from "./components/ui/badge";
-
-// Types from database.types
-type Folder = Pick<Tables<"Folders">, "id" | "name" | "description">;
-type Task = Pick<
-  Tables<"Tasks">,
-  "id" | "folder_id" | "title" | "description" | "is_complete" | "created_at"
->;
+import {
+  useCreateFolder,
+  useGetFolders,
+  useUpdateFolder,
+  useDeleteFolder,
+} from "./hooks/useFolders";
+import { useTasks } from "./hooks/useTasks";
+import type { Folder, NewFolder } from "./api/folders";
 
 export const Home = () => {
-  const [folders, setFolders] = useState<Folder[]>([]);
-
   const [newFolder, setNewFolder] = useState<Folder>({
     id: 0,
     name: "",
@@ -46,87 +40,11 @@ export const Home = () => {
   const [updatedFolderTitle, setUpdatedFolderTitle] = useState("");
   const [updatedFolderDescription, setUpdatedFolderDescription] = useState("");
 
-  const [tasks, setTasks] = useState<Task[]>([]);
-
-  const createNewFolder = async () => {
-    const { name, description } = newFolder;
-    const { data, error } = await supabase
-      .from("Folders")
-      .insert({
-        name,
-        description,
-      })
-      .select("id, name, description")
-      .single();
-    if (error) {
-      console.error("Error creating folder:", error);
-    } else {
-      console.log("Folder created:", data);
-      setNewFolder({
-        id: 0,
-        name: "",
-        description: "",
-      });
-      setFolders(await fetchFolders());
-    }
-  };
-
-  const fetchFolders = async (): Promise<Folder[]> => {
-    const { data, error } = await supabase
-      .from("Folders")
-      .select("id, name, description");
-
-    if (error) {
-      console.error("Error fetching folders:", error);
-      return [];
-    }
-    console.log("Folders fetched:", data);
-    return data ?? [];
-  };
-
-  const updateFolder = async (folderId: number, updatedFolder: Folder) => {
-    const { error } = await supabase
-      .from("Folders")
-      .update({
-        name: updatedFolder.name,
-        description: updatedFolder.description,
-      })
-      .eq("id", folderId);
-    if (error) {
-      console.error("Error updating folder:", error);
-    } else {
-      setFolders(await fetchFolders());
-    }
-  };
-
-  const deleteFolder = async (folderId: number) => {
-    const { error } = await supabase
-      .from("Folders")
-      .delete()
-      .eq("id", folderId);
-    if (error) {
-      console.error("Error deleting folder:", error);
-    } else {
-      setFolders(await fetchFolders());
-    }
-  };
-
-  const fetchTasks = async (): Promise<Task[]> => {
-    const { data, error } = await supabase.from("Tasks").select("*");
-    if (error) {
-      console.error("Error fetching tasks:", error);
-      return [];
-    }
-    return data ?? [];
-  };
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setFolders(await fetchFolders());
-      setTasks(await fetchTasks());
-    };
-    fetchData();
-  }, []);
+  const folders = useGetFolders();
+  const tasks = useTasks();
+  const createFolderMutation = useCreateFolder();
+  const updateFolderMutation = useUpdateFolder();
+  const deleteFolderMutation = useDeleteFolder();
 
   const navigate = useNavigate();
   const navigateToSelectedFolder = (folderId: number) => {
@@ -174,7 +92,13 @@ export const Home = () => {
             </div>
             <DialogFooter>
               <DialogClose>
-                <Button onClick={createNewFolder}>Create</Button>
+                <Button
+                  onClick={() =>
+                    createFolderMutation.mutate(newFolder as NewFolder)
+                  }
+                >
+                  Create
+                </Button>
               </DialogClose>
             </DialogFooter>
           </DialogContent>
@@ -221,8 +145,14 @@ export const Home = () => {
                 onClick={async () => {
                   if (!editingFolder) return;
 
-                  await updateFolder(editingFolder.id, {
-                    ...editingFolder,
+                  // await updateFolder(editingFolder.id, {
+                  //   ...editingFolder,
+                  //   name: updatedFolderTitle,
+                  //   description: updatedFolderDescription,
+                  // });
+
+                  updateFolderMutation.mutate({
+                    id: editingFolder.id,
                     name: updatedFolderTitle,
                     description: updatedFolderDescription,
                   });
@@ -239,9 +169,11 @@ export const Home = () => {
         </DialogContent>
       </Dialog>
 
-      {folders.map((folder) => {
+      {folders.data?.map((folder) => {
         const { id, name, description } = folder;
-        const tasksInFolder = tasks.filter((task) => task.folder_id === id);
+        const tasksInFolder = tasks.data?.filter(
+          (task) => task.folder_id === id,
+        );
         return (
           <div className="flex flex-col gap-2" key={id}>
             <Card className="flex flex-col gap-2 p-5">
@@ -253,7 +185,7 @@ export const Home = () => {
                   {id} • {name}
                 </h3>
                 <Badge variant="secondary">
-                  {pluralise("task", tasksInFolder.length)}
+                  {pluralise("task", tasksInFolder?.length as number)}
                 </Badge>
               </div>
               <p className="text-left text-sm text-muted-foreground pb-2">
@@ -283,7 +215,8 @@ export const Home = () => {
                   <Button
                     variant="destructive"
                     className="w-fit"
-                    onClick={() => deleteFolder(id)}
+                    // onClick={() => deleteFolder(id)}
+                    onClick={() => deleteFolderMutation.mutate(id)}
                   >
                     <Trash />
                   </Button>
