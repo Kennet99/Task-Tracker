@@ -53,6 +53,7 @@ export const Home = () => {
             <h1 className="text-left">My folders</h1>
             <Button className="w-fit">New folder</Button>
             <Card className="flex flex-col gap-2 p-5" key={id}>
+              <pre>{JSON.stringify(folder.id, null, 2)}</pre>
               <h3 className="text-left text-lg font-semibold">{name}</h3>
               <p className="text-left text-sm text-muted-foreground pb-2">
                 {description}

@@ -4,16 +4,17 @@ import "./index.css";
 import { App } from "./App.tsx";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { TaskManager } from "./TaskManager.tsx";
-// import type { Session } from "@supabase/supabase-js";
+import { SessionProvider } from "./hooks/useSessionContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
-      {/* <App /> */}
-      <Routes>
-        <Route element={<App />} path="/" />
-        <Route path="/folders/:selectedFolderId" element={<TaskManager />} />
-      </Routes>
-    </BrowserRouter>
+    <SessionProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<App />} />
+          <Route path="/folders/:folderId" element={<TaskManager />} />
+        </Routes>
+      </BrowserRouter>
+    </SessionProvider>
   </StrictMode>,
 );

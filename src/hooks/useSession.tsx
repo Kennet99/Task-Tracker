@@ -1,15 +1,13 @@
 import { useState, useEffect } from "react";
+import { supabase } from "../supabase-client";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "./supabase-client";
-// import { TaskManager } from "./TaskManager";
-import { Auth } from "./Auth";
-import { Button } from "./components/ui/button";
-import { Home } from "./Home";
 
-// API reference:
-// https://<PROJECT_REF>.supabase.co/rest/v1/<table>?apikey=<PUBLISHABLE_KEY>
+// type SessionHook = {
+//   session: Session | null;
+//   logOut: () => Promise<void>;
+// };
 
-export const App = () => {
+export const useSession = () => {
   const [session, setSession] = useState<Session | null>(null);
 
   const logOut = async () => {
@@ -37,22 +35,5 @@ export const App = () => {
       authListener.subscription.unsubscribe();
     };
   }, []);
-
-  return (
-    <>
-      {!session ? (
-        <>
-          {" "}
-          <Auth />
-        </>
-      ) : (
-        <>
-          <Button className="w-fit" onClick={logOut}>
-            Log out
-          </Button>
-          <Home />
-        </>
-      )}
-    </>
-  );
+  return { session, logOut };
 };

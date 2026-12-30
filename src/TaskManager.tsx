@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { supabase } from "./supabase-client";
-import type { Session } from "@supabase/supabase-js";
 import "./App.css";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
@@ -10,9 +9,13 @@ import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
 // import { Card } from "./components/ui/card";
 import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
 import { useParams } from "react-router";
+import { useSession } from "./hooks/useSessionContext";
 
 type Task = Tables<"Tasks">;
-type NewTask = Pick<TablesInsert<"Tasks">, "title" | "description">;
+type NewTask = Pick<
+  TablesInsert<"Tasks">,
+  "title" | "description" | "folder_id"
+>;
 export type UpdatedTask = Pick<
   TablesUpdate<"Tasks">,
   "title" | "description" | "is_complete"
@@ -21,12 +24,23 @@ export type StatusOption = Pick<Tables<"Status">, "id" | "name">;
 
 export type TabOption = "all" | "complete" | "incomplete";
 
-export const TaskManager = ({ session }: { session?: Session }) => {
-  const { folderId } = useParams();
+export const TaskManager = () => {
+  const { folderId: folderIdParam } = useParams();
+  const folderId = Number(folderIdParam);
+  // const session = useSession();
+
+  const { session } = useSession();
+
+  useEffect(() => {
+    // console.log("FOLDER ID:", folderId);
+    console.log("SESSION:", session);
+  }, [session]);
 
   const [newTask, setNewTask] = useState<NewTask>({
     title: "",
     description: "",
+    // email: session?.user?.email,
+    folder_id: folderId,
   });
   const [tasks, setTasks] = useState<Task[]>([]);
 
@@ -72,6 +86,7 @@ export const TaskManager = ({ session }: { session?: Session }) => {
         title,
         email,
         description: newTask.description,
+        folder_id: folderId,
       })
       .select("id, title, description, email, is_complete")
       .single();
@@ -83,6 +98,8 @@ export const TaskManager = ({ session }: { session?: Session }) => {
       setNewTask({
         title: "",
         description: "",
+        // email: session?.user?.email,
+        folder_id: folderId,
       });
       //   fetchTasks();
     }
@@ -100,7 +117,6 @@ export const TaskManager = ({ session }: { session?: Session }) => {
       console.error("Error fetching tasks:", error);
       return [];
     }
-
     console.log("Tasks fetched:", data);
     return (
       data?.map((task) => {
@@ -117,6 +133,19 @@ export const TaskManager = ({ session }: { session?: Session }) => {
         };
       }) ?? []
     );
+  };
+
+  const fetchTasksByFolderId = async (folderId: number): Promise<Task[]> => {
+    const { data, error } = await supabase
+      .from("Tasks")
+      .select("*")
+      .eq("folder_id", folderId)
+      .order("created_at", { ascending: true });
+    if (error) {
+      console.error("Error fetching tasks by folder ID:", error);
+      return [];
+    }
+    return data ?? [];
   };
 
   const deleteTask = async (id: number) => {
@@ -145,7 +174,8 @@ export const TaskManager = ({ session }: { session?: Session }) => {
 
   useEffect(() => {
     const fetchData = async () => {
-      setTasks(await fetchTasks());
+      // setTasks(await fetchTasks());
+      setTasks(await fetchTasksByFolderId(Number(folderId)));
     };
     fetchData();
   }, [folderId]);
@@ -190,9 +220,13 @@ export const TaskManager = ({ session }: { session?: Session }) => {
     };
   }, []);
 
+  // const folderIdType = typeof folderId;
+
   return (
     <div className="form-container">
       <h1>Task Tracker</h1>
+      <pre>{JSON.stringify(folderId, null, 2)}</pre>
+      {/* <pre>{folderIdType}</pre> */}
       <form className="form-container" onSubmit={addTask}>
         <Input
           type="text"
