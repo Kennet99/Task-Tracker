@@ -22,12 +22,8 @@ import {
 } from "./components/ui/tooltip";
 
 import { PenLine } from "lucide-react";
-
 import { UnderlineStroke } from "./components/custom/underline-stroke";
-// import type { CSSProperties } from "react";
-
 import type { UpdatedTask } from "./TaskManager";
-// import { Check } from "lucide-react";
 
 type TaskCardProps = {
   title: string;
@@ -108,7 +104,7 @@ export default function TaskCard({
                   </Button>
                 }
               />
-              <TooltipContent>Delete Task</TooltipContent>
+              <TooltipContent>Edit Task</TooltipContent>
             </Tooltip>
           </DialogTrigger>
 

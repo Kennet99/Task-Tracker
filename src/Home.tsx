@@ -8,7 +8,8 @@ import { Button } from "./components/ui/button";
 // import TaskCard from "./TaskCard";
 // import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
 import { Card } from "./components/ui/card";
-import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
+// import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
+import type { Tables } from "./database.types";
 import { Edit, Trash } from "lucide-react";
 import { useNavigate } from "react-router";
 import {
@@ -22,10 +23,15 @@ import {
   DialogTrigger,
 } from "./components/ui/dialog";
 import { Input } from "./components/ui/input";
+import { pluralise } from "./helpers/helpers";
+import { Badge } from "./components/ui/badge";
 
 // Types from database.types
-
 type Folder = Pick<Tables<"Folders">, "id" | "name" | "description">;
+type Task = Pick<
+  Tables<"Tasks">,
+  "id" | "folder_id" | "title" | "description" | "is_complete" | "created_at"
+>;
 
 export const Home = () => {
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -39,6 +45,8 @@ export const Home = () => {
   const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
   const [updatedFolderTitle, setUpdatedFolderTitle] = useState("");
   const [updatedFolderDescription, setUpdatedFolderDescription] = useState("");
+
+  const [tasks, setTasks] = useState<Task[]>([]);
 
   const createNewFolder = async () => {
     const { name, description } = newFolder;
@@ -103,9 +111,19 @@ export const Home = () => {
     }
   };
 
+  const fetchTasks = async (): Promise<Task[]> => {
+    const { data, error } = await supabase.from("Tasks").select("*");
+    if (error) {
+      console.error("Error fetching tasks:", error);
+      return [];
+    }
+    return data ?? [];
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       setFolders(await fetchFolders());
+      setTasks(await fetchTasks());
     };
     fetchData();
   }, []);
@@ -223,13 +241,21 @@ export const Home = () => {
 
       {folders.map((folder) => {
         const { id, name, description } = folder;
+        const tasksInFolder = tasks.filter((task) => task.folder_id === id);
         return (
           <div className="flex flex-col gap-2" key={id}>
             <Card className="flex flex-col gap-2 p-5">
-              {/* <pre>{JSON.stringify(folder.id, null, 2)}</pre> */}
-              <h3 className="text-left text-lg font-semibold">
-                {id} • {name}
-              </h3>
+              <div
+                id="folder-title-wrapper"
+                className="flex justify-between items-center"
+              >
+                <h3 className="text-left text-lg font-semibold items-center justify-center">
+                  {id} • {name}
+                </h3>
+                <Badge variant="secondary">
+                  {pluralise("task", tasksInFolder.length)}
+                </Badge>
+              </div>
               <p className="text-left text-sm text-muted-foreground pb-2">
                 {description}
               </p>
@@ -247,7 +273,6 @@ export const Home = () => {
                     variant="secondary"
                     className="w-fit"
                     onClick={() => {
-                      // setIsEditFolderDialogOpen(true);
                       setEditingFolder(folder);
                       setUpdatedFolderTitle(name);
                       setUpdatedFolderDescription(description ?? "");
