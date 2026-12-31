@@ -90,7 +90,7 @@ export const TaskManager = () => {
   };
 
   return (
-    <div className="flex flex-col max-w-[640px] w-full">
+    <div className="flex flex-col max-w-[640px] w-full p-4">
       <div
         id="top-wrapper"
         className="flex justify-between items-center mt-5 pb-5"

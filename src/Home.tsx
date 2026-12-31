@@ -54,9 +54,12 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
   };
 
   return (
-    <div id="form-wrapper" className="flex flex-col gap-4 max-w-[640px] w-full">
+    <div
+      id="form-wrapper"
+      className="flex flex-col gap-4 max-w-[640px] w-full p-4"
+    >
       <div className="flex justify-between mt-4 mb-4 items-center">
-        <p>{`Welcome, ${session?.session?.user.email}`}</p>
+        <p className="text-sm font-semibold text-muted-foreground">{`Welcome, ${session?.session?.user.email}`}</p>
         <Button className="w-fit" onClick={onLogOut} variant="secondary">
           <LogOut />
         </Button>
@@ -176,6 +179,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
         </DialogContent>
       </Dialog>
 
+      {!folders?.data?.length && <p>You do not have any folders.</p>}
       {folders.data?.map((folder) => {
         const { id, name, description } = folder;
         // Filter tasks that belong to the current folder by matching task ID with folder ID
@@ -188,7 +192,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                 id="folder-title-wrapper"
                 className="flex justify-between items-center"
               >
-                <h3 className="text-left text-lg font-semibold items-center justify-center">
+                <h3 className="text-left text-lg font-semibold items-center justify-center truncate">
                   {name}
                 </h3>
                 <Badge variant="secondary">
@@ -196,7 +200,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                 </Badge>
               </div>
               {description && (
-                <p className="text-left text-sm text-muted-foreground pb-2">
+                <p className="text-left text-sm text-muted-foreground pb-2 truncate">
                   {description}
                 </p>
               )}
