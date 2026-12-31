@@ -47,7 +47,7 @@ export default function Task({
     <div
       id="task-item"
       className="group/task pt-3 pb-3"
-      style={{ borderBottom: "1px solid #ccc" }}
+      style={{ borderBottom: "1px solid #EBEBEB" }}
     >
       <div className="flex gap-6 items-center">
         <Checkbox
@@ -85,7 +85,7 @@ export default function Task({
                     </Button>
                   }
                 />
-                <TooltipContent>Edit task</TooltipContent>
+                <TooltipContent>Edit</TooltipContent>
               </Tooltip>
             </DialogTrigger>
             <DialogContent>
@@ -140,7 +140,7 @@ export default function Task({
                 </Button>
               }
             />
-            <TooltipContent>Delete Task</TooltipContent>
+            <TooltipContent>Delete</TooltipContent>
           </Tooltip>
         </div>
       </div>

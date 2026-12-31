@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useSession } from "./hooks/useSessionContext";
 // import { supabase } from "./supabase-client";
 import "./App.css";
 import { Button } from "./components/ui/button";
 import { Card } from "./components/ui/card";
 // import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
-import { Edit, Trash } from "lucide-react";
+import { Edit, FolderPlusCorner, LogOut, Trash } from "lucide-react";
 import { useNavigate } from "react-router";
 import {
   Dialog,
@@ -29,6 +30,8 @@ import { useTasks } from "./hooks/useTasks";
 import type { Folder, NewFolder } from "./api/folders";
 
 export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
+  const session = useSession();
+
   const [newFolder, setNewFolder] = useState<Folder>({
     id: 0,
     name: "",
@@ -52,9 +55,12 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
 
   return (
     <div id="form-wrapper" className="flex flex-col gap-4 max-w-[640px] w-full">
-      <Button className="w-fit" onClick={onLogOut} variant="secondary">
-        Log out
-      </Button>
+      <div className="flex justify-between mt-4 mb-4 items-center">
+        <p>{`Welcome, ${session?.session?.user.email}`}</p>
+        <Button className="w-fit" onClick={onLogOut} variant="secondary">
+          <LogOut />
+        </Button>
+      </div>
       <div
         id="folder-top-section"
         className="flex justify-between items-center mb-4"
@@ -63,7 +69,9 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
         {/* New folder dialog */}
         <Dialog>
           <DialogTrigger className="items-start">
-            <Button className="w-fit">New folder</Button>
+            <Button className="w-fit" variant="secondary">
+              <FolderPlusCorner /> New folder
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -118,7 +126,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
         {/* <DialogTrigger className="items-start"></DialogTrigger> */}
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Update folder</DialogTitle>
+            <DialogTitle>Update folder details</DialogTitle>
             {/* <DialogDescription>
                 Enter the details for the new folder.
               </DialogDescription> */}
@@ -181,7 +189,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                 className="flex justify-between items-center"
               >
                 <h3 className="text-left text-lg font-semibold items-center justify-center">
-                  {id} • {name}
+                  {name}
                 </h3>
                 <Badge variant="secondary">
                   {pluralise("task", tasksInFolder.length)}
@@ -197,7 +205,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                     navigateToSelectedFolder(id);
                   }}
                 >
-                  Open
+                  View tasks
                 </Button>
                 <div className="flex gap-2">
                   <Button
