@@ -47,6 +47,8 @@ export const TaskManager = () => {
   const { folderId: folderIdParam } = useParams();
   const folderId = Number(folderIdParam);
 
+  const validFolderId = !isNaN(folderId) && folderId > 0;
+
   const [newTask, setNewTask] = useState<NewTask>({
     title: "",
     description: "",
@@ -61,8 +63,32 @@ export const TaskManager = () => {
   const updateTask = useUpdateTask(folderId);
   const deleteTask = useDeleteTask(folderId);
 
+  const returnHome = () => {
+    window.location.href = "/";
+  };
+
   // Get the currently selected folder based on the folder ID from the params
-  const selectedFolder = folders.data?.find((folder) => folder.id === folderId);
+  // const selectedFolder = folders.data?.find((folder) => folder.id === folderId);
+  const selectedFolder = validFolderId
+    ? folders.data?.find((folder) => folder.id === folderId)
+    : undefined;
+
+  if (folderId !== selectedFolder?.id) {
+    return (
+      <>
+        <p className="text-red-500 text-xl font-semibold pt-5 pb-5">
+          The folder does not exist or is no longer available
+        </p>
+        <Button
+          onClick={() => {
+            returnHome();
+          }}
+        >
+          Go back
+        </Button>
+      </>
+    );
+  }
 
   // Filter the tasks based on the selected tab
   const filteredTasks =
@@ -84,7 +110,7 @@ export const TaskManager = () => {
     tasks.data?.filter((task) => !task.is_complete).length ?? 0;
 
   const emptyStateMessages: Record<TabOption, string> = {
-    all: "There are no tasks.",
+    all: "Add a task to get started.",
     complete: "There are no complete tasks.",
     incomplete: "There are no incomplete tasks.",
   };
@@ -186,6 +212,7 @@ export const TaskManager = () => {
           </TabsTrigger>
         </TabsList>
       </Tabs>
+      {!validFolderId && <p>Folder ID is not valid.</p>}
       {filteredTasks.length === 0 ? (
         <h3>{emptyStateMessages[tab]}</h3>
       ) : (

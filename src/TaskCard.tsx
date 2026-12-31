@@ -58,7 +58,7 @@ export default function Task({
         />
         <div data-visible={isComplete}>
           <div className="relative w-fit max-w-full">
-            <h3 className="max-w-md truncate text-lg font-bold">{title}</h3>
+            <h3 className="max-w-md truncate text-lg font-semibold">{title}</h3>
             <UnderlineStroke className="organic-underline" />
           </div>
           {description && (
