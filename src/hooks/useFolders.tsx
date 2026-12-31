@@ -1,4 +1,9 @@
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  //   useQuery,
+  useQueryClient,
+  useMutation,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import type { NewFolder } from "../api/folders";
 import {
   getFolders,
@@ -26,7 +31,7 @@ export function useCreateFolder() {
 }
 
 export function useGetFolders() {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["folders"],
     queryFn: getFolders,
   });

@@ -40,8 +40,9 @@ export async function fetchTasks(folderId?: number): Promise<Task[]> {
   const { data, error } = await query;
 
   if (error) {
-    console.error("Error fetching tasks:", error);
-    return [];
+    // console.error("Error fetching tasks:", error);
+    throw new Error(`Error fetching tasks: ${error.message}`);
+    // return [];
   }
 
   return data ?? [];

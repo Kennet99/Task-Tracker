@@ -1,12 +1,9 @@
 import { useState, useEffect } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase-client";
-// import { TaskManager } from "./TaskManager";
 import { Auth } from "./Auth";
-import { Button } from "./components/ui/button";
+// import { Button } from "./components/ui/button";
 import { Home } from "./Home";
-import { useSession } from "./hooks/useSessionContext";
-import { TaskManager } from "./TaskManager";
 
 // API reference:
 // https://<PROJECT_REF>.supabase.co/rest/v1/<table>?apikey=<PUBLISHABLE_KEY>
@@ -44,16 +41,11 @@ export const App = () => {
     <>
       {!session ? (
         <>
-          {" "}
           <Auth />
         </>
       ) : (
         <>
-          <Button className="w-fit" onClick={logOut}>
-            Log out
-          </Button>
-          <Home />
-          {/* <TaskManager session={session} /> */}
+          <Home onLogOut={logOut} />
         </>
       )}
     </>

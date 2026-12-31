@@ -1,4 +1,9 @@
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  // useQuery,
+  useSuspenseQuery,
+  useQueryClient,
+  useMutation,
+} from "@tanstack/react-query";
 import type { UpdatedTask, NewTask } from "../api/tasks";
 import { fetchTasks, createTask, updateTask, deleteTask } from "../api/tasks";
 
@@ -19,7 +24,7 @@ export function useCreateTask(email: string, folderId: number) {
 }
 
 export function useTasks(folderId?: number) {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ["tasks", folderId],
     queryFn: () => fetchTasks(folderId),
   });

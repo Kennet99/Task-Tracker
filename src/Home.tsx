@@ -28,7 +28,7 @@ import {
 import { useTasks } from "./hooks/useTasks";
 import type { Folder, NewFolder } from "./api/folders";
 
-export const Home = () => {
+export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
   const [newFolder, setNewFolder] = useState<Folder>({
     id: 0,
     name: "",
@@ -41,9 +41,9 @@ export const Home = () => {
 
   const folders = useGetFolders();
   const tasks = useTasks();
-  const createFolderMutation = useCreateFolder();
-  const updateFolderMutation = useUpdateFolder();
-  const deleteFolderMutation = useDeleteFolder();
+  const createFolder = useCreateFolder();
+  const deleteFolder = useDeleteFolder();
+  const updateFolder = useUpdateFolder();
 
   const navigate = useNavigate();
   const navigateToSelectedFolder = (folderId: number) => {
@@ -53,6 +53,9 @@ export const Home = () => {
   return (
     // <div className="form-container">
     <div id="form-wrapper" className="flex flex-col gap-4">
+      <Button className="w-fit" onClick={onLogOut}>
+        Log out
+      </Button>
       <div
         id="folder-top-section"
         className="flex justify-between items-center mb-4"
@@ -92,9 +95,7 @@ export const Home = () => {
             <DialogFooter>
               <DialogClose>
                 <Button
-                  onClick={() =>
-                    createFolderMutation.mutate(newFolder as NewFolder)
-                  }
+                  onClick={() => createFolder.mutate(newFolder as NewFolder)}
                 >
                   Create
                 </Button>
@@ -150,7 +151,7 @@ export const Home = () => {
                   //   description: updatedFolderDescription,
                   // });
 
-                  updateFolderMutation.mutate({
+                  updateFolder.mutate({
                     id: editingFolder.id,
                     name: updatedFolderTitle,
                     description: updatedFolderDescription,
@@ -215,7 +216,7 @@ export const Home = () => {
                     variant="destructive"
                     className="w-fit"
                     // onClick={() => deleteFolder(id)}
-                    onClick={() => deleteFolderMutation.mutate(id)}
+                    onClick={() => deleteFolder.mutate(id)}
                   >
                     <Trash />
                   </Button>

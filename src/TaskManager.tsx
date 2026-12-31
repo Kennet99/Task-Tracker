@@ -45,12 +45,9 @@ export const TaskManager = () => {
   const [tab, setTab] = useState<TabOption>("all");
 
   const tasks = useTasks(folderId);
-  const addTaskMutation = useCreateTask(
-    session?.user.email as string,
-    folderId,
-  );
-  const updateTaskMutation = useUpdateTask(folderId);
-  const deleteTaskMutation = useDeleteTask(folderId);
+  const addTask = useCreateTask(session?.user.email as string, folderId);
+  const updateTask = useUpdateTask(folderId);
+  const deleteTask = useDeleteTask(folderId);
 
   // Filter the tasks based on the selected tab
   const filteredTasks =
@@ -84,7 +81,7 @@ export const TaskManager = () => {
         className="form-container"
         onSubmit={(e) => {
           e.preventDefault();
-          addTaskMutation.mutate({
+          addTask.mutate({
             ...newTask,
             folder_id: Number(folderId),
             email: session?.user.email as string,
@@ -136,8 +133,7 @@ export const TaskManager = () => {
       {filteredTasks.length === 0 ? (
         <h3>{emptyStateMessages[tab]}</h3>
       ) : (
-        filteredTasks.map((task) => {
-          const { id, title, description, is_complete } = task;
+        filteredTasks.map(({ id, title, description, is_complete }) => {
           return (
             <TaskCard
               key={id}
@@ -148,10 +144,10 @@ export const TaskManager = () => {
               //   updateTaskInFolder(id, updatedTask, folderId)
               // }
               onUpdateTask={(updatedTask) =>
-                updateTaskMutation.mutate({ id, updatedTask })
+                updateTask.mutate({ id, updatedTask })
               }
               // onDelete={() => deleteTask(id)}
-              onDelete={() => deleteTaskMutation.mutate(id)}
+              onDelete={() => deleteTask.mutate(id)}
             />
           );
         })
