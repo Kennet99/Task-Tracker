@@ -61,14 +61,15 @@ export default function Task({
             <h3 className="max-w-md truncate text-lg font-bold">{title}</h3>
             <UnderlineStroke className="organic-underline" />
           </div>
-
-          <div
-            className="relative w-fit max-w-full"
-            style={{ "--underline-delay": "100ms" } as React.CSSProperties}
-          >
-            <p className="max-w-md truncate text-sm">{description}</p>
-            <UnderlineStroke className="organic-underline" />
-          </div>
+          {description && (
+            <div
+              className="relative w-fit max-w-full"
+              style={{ "--underline-delay": "100ms" } as React.CSSProperties}
+            >
+              <p className="max-w-md truncate text-sm">{description}</p>
+              <UnderlineStroke className="organic-underline" />
+            </div>
+          )}
         </div>
         <div className="ml-auto flex items-center gap-2 opacity-0 transition-opacity group-hover/task:opacity-100 group-focus-within/task:opacity-100">
           <Dialog>
@@ -76,11 +77,7 @@ export default function Task({
               <Tooltip>
                 <TooltipTrigger
                   render={
-                    <Button
-                      // onClick={() => setIsDialogOpen(true)}
-                      variant="secondary"
-                      type="button"
-                    >
+                    <Button variant="secondary" type="button" size="sm">
                       <PenLine />
                     </Button>
                   }
@@ -132,6 +129,7 @@ export default function Task({
             <TooltipTrigger
               render={
                 <Button
+                  size="sm"
                   variant="destructive"
                   className="w-fit"
                   onClick={onDelete}

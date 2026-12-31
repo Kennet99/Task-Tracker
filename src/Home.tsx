@@ -28,6 +28,11 @@ import {
 } from "./hooks/useFolders";
 import { useTasks } from "./hooks/useTasks";
 import type { Folder, NewFolder } from "./api/folders";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "./components/ui/tooltip";
 
 export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
   const session = useSession();
@@ -186,11 +191,11 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
         const tasksInFolder =
           tasks.data?.filter((task) => task.folder_id === id) ?? [];
         return (
-          <div className="flex flex-col gap-2" key={id}>
-            <Card className="flex flex-col gap-2 p-5">
+          <div className="group/folder flex flex-col" key={id}>
+            <Card className="flex flex-col gap-0 p-5">
               <div
                 id="folder-title-wrapper"
-                className="flex justify-between items-center"
+                className={`flex justify-between items-center ${!description ? "pb-4" : ""}`}
               >
                 <h3 className="text-left text-lg font-semibold items-center justify-center truncate">
                   {name}
@@ -200,7 +205,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                 </Badge>
               </div>
               {description && (
-                <p className="text-left text-sm text-muted-foreground pb-2 truncate">
+                <p className="text-left text-sm text-muted-foreground pt-2 pb-4 truncate">
                   {description}
                 </p>
               )}
@@ -213,25 +218,39 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                 >
                   View tasks
                 </Button>
-                <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    className="w-fit"
-                    onClick={() => {
-                      setEditingFolder(folder);
-                      setUpdatedFolderTitle(name);
-                      setUpdatedFolderDescription(description ?? "");
-                    }}
-                  >
-                    <Edit />
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    className="w-fit"
-                    onClick={() => deleteFolder.mutate(id)}
-                  >
-                    <Trash />
-                  </Button>
+                <div className="group-hover/folder:opacity-100 flex gap-2 opacity-0 transition-opacity">
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          variant="secondary"
+                          className="w-fit"
+                          onClick={() => {
+                            setEditingFolder(folder);
+                            setUpdatedFolderTitle(name);
+                            setUpdatedFolderDescription(description ?? "");
+                          }}
+                        >
+                          <Edit />
+                        </Button>
+                      }
+                    />
+                    <TooltipContent>Edit</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          variant="destructive"
+                          className="w-fit"
+                          onClick={() => deleteFolder.mutate(id)}
+                        >
+                          <Trash />
+                        </Button>
+                      }
+                    />
+                    <TooltipContent>Delete</TooltipContent>
+                  </Tooltip>
                 </div>
               </div>
             </Card>
