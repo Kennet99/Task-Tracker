@@ -49,7 +49,7 @@ export default function Task({
       className="group/task pt-3 pb-3"
       style={{ borderBottom: "1px solid #EBEBEB" }}
     >
-      <div className="flex gap-6 items-center">
+      <div className="flex gap-5 items-center">
         <Checkbox
           checked={isComplete}
           onCheckedChange={(checked) =>

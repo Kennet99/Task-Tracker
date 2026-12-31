@@ -6,6 +6,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+::-moz-selection {
+  /* color: red; */
+  background: #fafafa;
+}
+
+::selection {
+  /* color: red; */
+  background: #fafafa;
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
