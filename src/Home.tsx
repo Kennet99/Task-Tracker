@@ -11,7 +11,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  // DialogDescription,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -110,7 +110,10 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
             <DialogFooter>
               <DialogClose>
                 <Button
-                  onClick={() => createFolder.mutate(newFolder as NewFolder)}
+                  onClick={() => {
+                    createFolder.mutate(newFolder as NewFolder);
+                    setNewFolder({ id: 0, name: "", description: "" });
+                  }}
                 >
                   Create
                 </Button>
@@ -134,7 +137,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
         {/* <DialogTrigger className="items-start"></DialogTrigger> */}
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Update folder details</DialogTitle>
+            <DialogTitle>Update {editingFolder?.name}</DialogTitle>
             {/* <DialogDescription>
                 Enter the details for the new folder.
               </DialogDescription> */}
@@ -237,20 +240,52 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                     />
                     <TooltipContent>Edit</TooltipContent>
                   </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
+                  <Dialog>
+                    <DialogTrigger>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              variant="destructive"
+                              className="w-fit"
+                              // onClick={() => deleteFolder.mutate(id)}
+                            >
+                              <Trash />
+                            </Button>
+                          }
+                        />
+                        <TooltipContent>Delete</TooltipContent>
+                      </Tooltip>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Delete {name}?</DialogTitle>
+                        <DialogDescription>
+                          This will permanently delete{" "}
+                          <span className="font-semibold">{name}</span>
+                          {tasksInFolder.length > 0 ? "and " : undefined}
+                          {tasksInFolder.length > 0 && (
+                            <span className="font-semibold">
+                              {pluralise("task", tasksInFolder.length)}
+                            </span>
+                          )}
+                          .
+                        </DialogDescription>
+                      </DialogHeader>
+                      <DialogFooter>
+                        <DialogClose>
+                          <Button variant="secondary">Cancel</Button>
+                        </DialogClose>
+
                         <Button
                           variant="destructive"
-                          className="w-fit"
                           onClick={() => deleteFolder.mutate(id)}
                         >
-                          <Trash />
+                          Delete
                         </Button>
-                      }
-                    />
-                    <TooltipContent>Delete</TooltipContent>
-                  </Tooltip>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
             </Card>

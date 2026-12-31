@@ -46,7 +46,6 @@ export const TaskManager = () => {
 
   const { folderId: folderIdParam } = useParams();
   const folderId = Number(folderIdParam);
-
   const validFolderId = !isNaN(folderId) && folderId > 0;
 
   const [newTask, setNewTask] = useState<NewTask>({
@@ -63,15 +62,15 @@ export const TaskManager = () => {
   const updateTask = useUpdateTask(folderId);
   const deleteTask = useDeleteTask(folderId);
 
-  const returnHome = () => {
-    window.location.href = "/";
-  };
-
   // Get the currently selected folder based on the folder ID from the params
   // const selectedFolder = folders.data?.find((folder) => folder.id === folderId);
   const selectedFolder = validFolderId
     ? folders.data?.find((folder) => folder.id === folderId)
     : undefined;
+
+  const returnHome = () => {
+    window.location.href = "/";
+  };
 
   if (folderId !== selectedFolder?.id) {
     return (

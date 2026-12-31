@@ -87,7 +87,7 @@ export default function Task({
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Edit task</DialogTitle>
+                <DialogTitle>Edit {title}</DialogTitle>
                 {/* <DialogDescription>Update the task details.</DialogDescription> */}
               </DialogHeader>
               <Input
