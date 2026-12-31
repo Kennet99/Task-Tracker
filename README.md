@@ -4,7 +4,7 @@ This is a basic CRUD application using a Supabase backend for me to learn how to
 
 This is based on this [YouTube tutorial video](https://www.youtube.com/watch?v=kyphLGnSz6Q&t=2309s) which I've built upon with additional functionality.
 
-# React + TypeScript + Vite
+<!-- # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
@@ -76,4 +76,4 @@ export default defineConfig([
     },
   },
 ]);
-```
+``` -->

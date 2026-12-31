@@ -51,16 +51,15 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
   };
 
   return (
-    // <div className="form-container">
-    <div id="form-wrapper" className="flex flex-col gap-4">
-      <Button className="w-fit" onClick={onLogOut}>
+    <div id="form-wrapper" className="flex flex-col gap-4 max-w-[640px] w-full">
+      <Button className="w-fit" onClick={onLogOut} variant="secondary">
         Log out
       </Button>
       <div
         id="folder-top-section"
         className="flex justify-between items-center mb-4"
       >
-        <h1 className="text-left">My folders</h1>
+        <h1 className="text-2xl font-semibold text-start">My folders</h1>
         {/* New folder dialog */}
         <Dialog>
           <DialogTrigger className="items-start">
@@ -84,7 +83,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                 className="input"
               />
               <Input
-                placeholder="Folder Description"
+                placeholder="Folder description (optional)"
                 value={newFolder.description ?? ""}
                 onChange={(e) =>
                   setNewFolder({ ...newFolder, description: e.target.value })
@@ -133,7 +132,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
               className="input"
             />
             <Input
-              placeholder="Folder Description"
+              placeholder="Folder description (optional)"
               value={updatedFolderDescription}
               onChange={(e) => setUpdatedFolderDescription(e.target.value)}
               className="input"
@@ -215,7 +214,6 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                   <Button
                     variant="destructive"
                     className="w-fit"
-                    // onClick={() => deleteFolder(id)}
                     onClick={() => deleteFolder.mutate(id)}
                   >
                     <Trash />

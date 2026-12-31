@@ -4,7 +4,7 @@ import "./App.css";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
 import { Textarea } from "./components/ui/textarea";
-import TaskCard from "./TaskCard";
+import Task from "./TaskCard";
 import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
 // import { Card } from "./components/ui/card";
 import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
@@ -16,6 +16,18 @@ import {
   useUpdateTask,
   useDeleteTask,
 } from "./hooks/useTasks";
+import { useGetFolders } from "./hooks/useFolders";
+import { Plus } from "lucide-react";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  // DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./components/ui/dialog";
 
 type NewTask = Pick<
   TablesInsert<"Tasks">,
@@ -40,14 +52,17 @@ export const TaskManager = () => {
     description: "",
     folder_id: folderId,
   });
-  // const [tasks, setTasks] = useState<Task[]>([]);
 
   const [tab, setTab] = useState<TabOption>("all");
 
+  const folders = useGetFolders();
   const tasks = useTasks(folderId);
   const addTask = useCreateTask(session?.user.email as string, folderId);
   const updateTask = useUpdateTask(folderId);
   const deleteTask = useDeleteTask(folderId);
+
+  // Get the currently selected folder based on the folder ID from the params
+  const selectedFolder = folders.data?.find((folder) => folder.id === folderId);
 
   // Filter the tasks based on the selected tab
   const filteredTasks =
@@ -75,46 +90,87 @@ export const TaskManager = () => {
   };
 
   return (
-    <div className="form-container">
-      <h1>Task Tracker</h1>
-      <form
-        className="form-container"
-        onSubmit={(e) => {
-          e.preventDefault();
-          addTask.mutate({
-            ...newTask,
-            folder_id: Number(folderId),
-            email: session?.user.email as string,
-          });
-          setNewTask({
-            title: "",
-            description: "",
-            folder_id: folderId,
-          });
-        }}
+    <div className="flex flex-col max-w-[640px] w-full">
+      <div
+        id="top-wrapper"
+        className="flex justify-between items-center mt-5 pb-5"
       >
-        <Input
-          type="text"
-          placeholder="Title"
-          value={newTask?.title || ""}
-          onChange={(e) =>
-            setNewTask((prev) => ({ ...prev, title: e.target.value }))
-          }
-        />
-        <Textarea
-          className="max-h-40"
-          placeholder="Description"
-          value={newTask?.description || ""}
-          onChange={(e) =>
-            setNewTask((prev) => ({ ...prev, description: e.target.value }))
-          }
-        />
-
-        <Button disabled={!newTask?.title} type="submit">
-          Add Task
-        </Button>
-      </form>
-      <Tabs value={tab} onValueChange={setTab}>
+        <h1 className="text-2xl font-semibold text-start">
+          {selectedFolder?.name ?? folderId}
+        </h1>
+        <Dialog>
+          <DialogTrigger>
+            <Button>
+              <Plus />
+              New task
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create a task</DialogTitle>
+            </DialogHeader>
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                addTask.mutate({
+                  ...newTask,
+                  folder_id: Number(folderId),
+                  email: session?.user.email as string,
+                });
+                setNewTask({
+                  title: "",
+                  description: "",
+                  folder_id: folderId,
+                });
+              }}
+            >
+              <Input
+                type="text"
+                placeholder="Title"
+                className="w-full"
+                value={newTask?.title || ""}
+                onChange={(e) =>
+                  setNewTask((prev) => ({ ...prev, title: e.target.value }))
+                }
+              />
+              <Textarea
+                className="max-h-40 w-full"
+                placeholder="Description"
+                value={newTask?.description || ""}
+                onChange={(e) =>
+                  setNewTask((prev) => ({
+                    ...prev,
+                    description: e.target.value,
+                  }))
+                }
+              />
+            </form>
+            <DialogFooter>
+              <DialogClose>
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    addTask.mutate({
+                      ...newTask,
+                      folder_id: Number(folderId),
+                      email: session?.user.email as string,
+                    });
+                    setNewTask({
+                      title: "",
+                      description: "",
+                      folder_id: folderId,
+                    });
+                  }}
+                >
+                  Create
+                </Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+      <Tabs value={tab} onValueChange={setTab} className="mb-5">
         <TabsList>
           <TabsTrigger disabled={allTasksLength === 0} value="all">
             All ({allTasksLength})
@@ -135,18 +191,14 @@ export const TaskManager = () => {
       ) : (
         filteredTasks.map(({ id, title, description, is_complete }) => {
           return (
-            <TaskCard
+            <Task
               key={id}
               title={title}
               description={description}
               isComplete={is_complete}
-              // onUpdateTask={(updatedTask) =>
-              //   updateTaskInFolder(id, updatedTask, folderId)
-              // }
               onUpdateTask={(updatedTask) =>
                 updateTask.mutate({ id, updatedTask })
               }
-              // onDelete={() => deleteTask(id)}
               onDelete={() => deleteTask.mutate(id)}
             />
           );

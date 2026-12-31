@@ -33,6 +33,9 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
+  align-items: center;
+  justify-content: center;
+
   @media (max-width: 1024px) {
     font-size: 16px;
   }
@@ -119,15 +122,14 @@
 } */
 
 #root {
-  width: 1126px;
-  max-width: 100%;
   margin: 0 auto;
   text-align: center;
-  border-inline: 1px solid var(--border);
+  /* border-inline: 1px solid var(--border); */
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  align-items: center;
 }
 
 body {
@@ -141,7 +143,7 @@ h2 {
   color: var(--text-h);
 }
 
-h1 {
+/* h1 {
   font-size: 56px;
   letter-spacing: -1.68px;
   margin: 32px 0;
@@ -149,7 +151,7 @@ h1 {
     font-size: 36px;
     margin: 20px 0;
   }
-}
+} */
 h2 {
   font-size: 24px;
   line-height: 118%;
@@ -272,14 +274,15 @@ code {
   }
 }
 
-.form-container {
+/* .form-container {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   width: 640px;
   margin: 0 auto;
   margin-bottom: 2rem;
-}
+  max-width: inherit;
+} */
 
 /* .organic-underline {
   z-index: 0;
@@ -316,6 +319,7 @@ code {
 }
 
 .organic-underline path {
+  opacity: 0;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   transition: stroke-dashoffset var(--underline-duration, 500ms)
@@ -325,6 +329,7 @@ code {
 
 [data-visible="true"] .organic-underline path {
   stroke-dashoffset: 0;
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
