@@ -49,24 +49,32 @@ export default function Task({
       className="group/task pt-3 pb-3"
       style={{ borderBottom: "1px solid #EBEBEB" }}
     >
-      <div className="flex gap-5 items-center">
+      <div className="flex w-full min-w-0 items-center gap-4">
         <Checkbox
+          className="shrink-0"
           checked={isComplete}
           onCheckedChange={(checked) =>
             onUpdateTask?.({ is_complete: checked ?? false })
           }
         />
-        <div data-visible={isComplete}>
+        <div
+          className="min-w-0 flex-1 overflow-hidden"
+          data-visible={isComplete}
+        >
           <div className="relative w-fit max-w-full">
-            <h3 className="max-w-md truncate text-lg font-semibold">{title}</h3>
+            <h3 className="w-full min-w-0 truncate text-lg font-semibold">
+              {title}
+            </h3>
             <UnderlineStroke className="organic-underline" />
           </div>
           {description && (
             <div
-              className="relative w-fit max-w-full"
+              className="relative max-w-full min-w-0"
               style={{ "--underline-delay": "100ms" } as React.CSSProperties}
             >
-              <p className="max-w-md truncate text-sm">{description}</p>
+              <p className="w-full min-w-0 truncate text-s text-start">
+                {description}
+              </p>
               <UnderlineStroke className="organic-underline" />
             </div>
           )}

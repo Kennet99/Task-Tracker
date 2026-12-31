@@ -6,7 +6,6 @@ import { Input } from "./components/ui/input";
 import { Textarea } from "./components/ui/textarea";
 import Task from "./TaskCard";
 import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
-// import { Card } from "./components/ui/card";
 import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
 import { useParams } from "react-router";
 // import { useSession } from "./hooks/useSessionContext";
@@ -120,9 +119,19 @@ export const TaskManager = () => {
         id="top-wrapper"
         className="flex justify-between items-center mt-5 pb-5"
       >
-        <h1 className="text-2xl font-semibold text-start">
-          {selectedFolder?.name ?? folderId}
-        </h1>
+        <div id="folder-text-wrapper" className="flex flex-col gap-2">
+          {selectedFolder?.name && (
+            <h1 className="text-2xl font-semibold text-start">
+              {selectedFolder.name}
+            </h1>
+          )}
+
+          {selectedFolder?.description && (
+            <p className="text-muted-foreground text-start">
+              {selectedFolder.description}
+            </p>
+          )}
+        </div>
         <Dialog>
           <DialogTrigger>
             <Button>
@@ -138,16 +147,6 @@ export const TaskManager = () => {
               className="flex flex-col gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                addTask.mutate({
-                  ...newTask,
-                  folder_id: Number(folderId),
-                  // id: session?.user.id as string,
-                });
-                setNewTask({
-                  title: "",
-                  description: "",
-                  folder_id: folderId,
-                });
               }}
             >
               <Input
@@ -179,7 +178,6 @@ export const TaskManager = () => {
                     addTask.mutate({
                       ...newTask,
                       folder_id: Number(folderId),
-                      // id: session?.user.id as string,
                     });
                     setNewTask({
                       title: "",

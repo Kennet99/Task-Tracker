@@ -18,9 +18,10 @@ export async function createFolder(newFolder: NewFolder) {
 }
 
 export async function getFolders() {
-  const query = supabase.from("Folders").select("*");
-
-  const { data, error } = await query;
+  const { data, error } = await supabase
+    .from("Folders")
+    .select("*")
+    .order("created_at", { ascending: false });
   if (error) {
     console.error("Error fetching folders:", error);
   }

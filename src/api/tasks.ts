@@ -11,10 +11,7 @@ export type UpdatedTask = Pick<
   "title" | "description" | "is_complete"
 >;
 
-export async function createTask(
-  // id: string,
-  newTask: NewTask,
-): Promise<Task | null> {
+export async function createTask(newTask: NewTask): Promise<Task | null> {
   const { data, error } = await supabase
     .from("Tasks")
     .insert(newTask)
@@ -31,7 +28,7 @@ export async function fetchTasks(folderId?: number): Promise<Task[]> {
   let query = supabase
     .from("Tasks")
     .select("*")
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: false });
 
   if (folderId !== undefined) {
     query = query.eq("folder_id", folderId);

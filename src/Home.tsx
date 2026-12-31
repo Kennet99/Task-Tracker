@@ -194,7 +194,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
         const tasksInFolder =
           tasks.data?.filter((task) => task.folder_id === id) ?? [];
         return (
-          <div className="group/folder flex flex-col" key={id}>
+          <div className="group/folder flex flex-col mb-2" key={id}>
             <Card className="flex flex-col gap-0 p-5">
               <div
                 id="folder-title-wrapper"
@@ -208,7 +208,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                 </Badge>
               </div>
               {description && (
-                <p className="text-left text-sm text-muted-foreground pt-2 pb-4 truncate">
+                <p className="text-left text-sm text-muted-foreground pt-1 pb-4 truncate">
                   {description}
                 </p>
               )}
@@ -263,7 +263,7 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                         <DialogDescription>
                           This will permanently delete{" "}
                           <span className="font-semibold">{name}</span>
-                          {tasksInFolder.length > 0 ? "and " : undefined}
+                          {tasksInFolder.length > 0 ? " and " : undefined}
                           {tasksInFolder.length > 0 && (
                             <span className="font-semibold">
                               {pluralise("task", tasksInFolder.length)}
