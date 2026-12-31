@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from "./components/ui/tabs";
 // import { Card } from "./components/ui/card";
 import type { Tables, TablesInsert, TablesUpdate } from "./database.types";
 import { useParams } from "react-router";
-import { useSession } from "./hooks/useSessionContext";
+// import { useSession } from "./hooks/useSessionContext";
 import {
   useTasks,
   useCreateTask,
@@ -42,7 +42,7 @@ export type StatusOption = Pick<Tables<"Status">, "id" | "name">;
 export type TabOption = "all" | "complete" | "incomplete";
 
 export const TaskManager = () => {
-  const { session } = useSession();
+  // const { session } = useSession();
 
   const { folderId: folderIdParam } = useParams();
   const folderId = Number(folderIdParam);
@@ -57,7 +57,7 @@ export const TaskManager = () => {
 
   const folders = useGetFolders();
   const tasks = useTasks(folderId);
-  const addTask = useCreateTask(session?.user.email as string, folderId);
+  const addTask = useCreateTask(folderId);
   const updateTask = useUpdateTask(folderId);
   const deleteTask = useDeleteTask(folderId);
 
@@ -116,7 +116,7 @@ export const TaskManager = () => {
                 addTask.mutate({
                   ...newTask,
                   folder_id: Number(folderId),
-                  email: session?.user.email as string,
+                  // id: session?.user.id as string,
                 });
                 setNewTask({
                   title: "",
@@ -154,7 +154,7 @@ export const TaskManager = () => {
                     addTask.mutate({
                       ...newTask,
                       folder_id: Number(folderId),
-                      email: session?.user.email as string,
+                      // id: session?.user.id as string,
                     });
                     setNewTask({
                       title: "",

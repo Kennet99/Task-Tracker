@@ -12,11 +12,11 @@ type UpdateTaskParams = {
   updatedTask: UpdatedTask;
 };
 
-export function useCreateTask(email: string, folderId: number) {
+export function useCreateTask(folderId: number) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (newTask: NewTask) => createTask(email, newTask),
+    mutationFn: (newTask: NewTask) => createTask(newTask),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks", folderId] });
     },

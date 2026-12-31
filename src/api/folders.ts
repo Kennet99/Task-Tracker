@@ -2,7 +2,7 @@ import { supabase } from "../supabase-client";
 import type { Tables } from "../database.types";
 
 export type Folder = Pick<Tables<"Folders">, "id" | "name" | "description">;
-export type NewFolder = Omit<Tables<"Folders">, "id" | "created_at">;
+export type NewFolder = Omit<Tables<"Folders">, "user_id" | "created_at">;
 
 export async function createFolder(newFolder: NewFolder) {
   const { name, description } = newFolder;
@@ -40,8 +40,8 @@ export async function updateFolder(folderId: number, updatedFolder: Folder) {
   }
 }
 
-export async function deleteFolder(id: number) {
-  const { error } = await supabase.from("Folders").delete().eq("id", id);
+export async function deleteFolder(folderId: number) {
+  const { error } = await supabase.from("Folders").delete().eq("id", folderId);
   if (error) {
     console.error("Error deleting folder:", error);
   }

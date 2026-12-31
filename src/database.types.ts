@@ -20,6 +20,7 @@ export type Database = {
           description: string | null
           id: number
           name: string
+          user_id: string
         }
         ComputedFields: never
         Insert: {
@@ -27,12 +28,14 @@ export type Database = {
           description?: string | null
           id?: number
           name: string
+          user_id?: string
         }
         Update: {
           created_at?: string
           description?: string | null
           id?: number
           name?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -59,33 +62,33 @@ export type Database = {
         Row: {
           created_at: string
           description: string
-          email: string
           folder_id: number | null
           id: number
           is_complete: boolean
           status_id: number
           title: string
+          user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           description: string
-          email: string
           folder_id?: number | null
           id?: number
           is_complete?: boolean
           status_id?: number
           title: string
+          user_id?: string
         }
         Update: {
           created_at?: string
           description?: string
-          email?: string
           folder_id?: number | null
           id?: number
           is_complete?: boolean
           status_id?: number
           title?: string
+          user_id?: string
         }
         Relationships: [
           {
@@ -103,31 +106,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      Users: {
-        Row: {
-          age: number
-          created_at: string
-          email: string
-          id: number
-          name: string
-        }
-        ComputedFields: never
-        Insert: {
-          age?: number
-          created_at?: string
-          email: string
-          id?: number
-          name: string
-        }
-        Update: {
-          age?: number
-          created_at?: string
-          email?: string
-          id?: number
-          name?: string
-        }
-        Relationships: []
       }
     }
     Views: {

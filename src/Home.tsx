@@ -195,9 +195,11 @@ export const Home = ({ onLogOut }: { onLogOut: () => void }) => {
                   {pluralise("task", tasksInFolder.length)}
                 </Badge>
               </div>
-              <p className="text-left text-sm text-muted-foreground pb-2">
-                {description}
-              </p>
+              {description && (
+                <p className="text-left text-sm text-muted-foreground pb-2">
+                  {description}
+                </p>
+              )}
               <div className="flex gap-2 justify-between">
                 <Button
                   className="w-fit"

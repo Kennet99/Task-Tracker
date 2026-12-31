@@ -4,7 +4,7 @@ import type { Tables, TablesInsert, TablesUpdate } from "../database.types";
 export type Task = Tables<"Tasks">;
 export type NewTask = Pick<
   TablesInsert<"Tasks">,
-  "title" | "description" | "folder_id" | "email"
+  "title" | "description" | "folder_id"
 >;
 export type UpdatedTask = Pick<
   TablesUpdate<"Tasks">,
@@ -12,7 +12,7 @@ export type UpdatedTask = Pick<
 >;
 
 export async function createTask(
-  email: string,
+  // id: string,
   newTask: NewTask,
 ): Promise<Task | null> {
   const { data, error } = await supabase
