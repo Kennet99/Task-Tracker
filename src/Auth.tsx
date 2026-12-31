@@ -11,25 +11,30 @@ export const Auth = () => {
   const [authType, setAuthType] = useState<AuthType>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
 
   const handleSignUp = async (e: FormEvent) => {
     e.preventDefault();
+    setAuthMessage("");
 
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        emailRedirectTo: window.location.origin,
-      },
     });
 
     if (error) {
-      console.error("Error signing up:", error.message);
+      setAuthMessage(
+        error.code === "user_already_exists" || error.code === "email_exists"
+          ? "An account with this email is already registered."
+          : error.message,
+      );
+      return;
     }
   };
 
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
+    setAuthMessage("");
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -37,7 +42,11 @@ export const Auth = () => {
     });
 
     if (error) {
-      console.error("Error signing in:", error.message);
+      setAuthMessage(
+        error.code === "invalid_credentials"
+          ? "Incorrect email or password."
+          : error.message,
+      );
     }
   };
 
@@ -46,7 +55,10 @@ export const Auth = () => {
       <h1 className="text-2xl font-bold mb-4 mt-5">Task tracker</h1>
       <Tabs
         value={authType}
-        onValueChange={(value) => setAuthType(value)}
+        onValueChange={(value) => {
+          setAuthType(value);
+          console.log("Selected tab", value);
+        }}
         className="mb-4 items-start justify-start"
       >
         <TabsList>
@@ -77,13 +89,7 @@ export const Auth = () => {
         <Button type="submit">
           {authType === "signIn" ? "Sign in" : "Sign up"}
         </Button>
-
-        {/* <Button type="button" onClick={handleSignIn}>
-          Sign in
-        </Button>
-        <Button type="button" onClick={handleSignUp}>
-          Sign up
-        </Button> */}
+        {authMessage && <p className="text-red-500">{authMessage}</p>}
       </form>
     </>
   );
